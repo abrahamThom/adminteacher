@@ -1,0 +1,86 @@
+
+
+{% extends 'base_nav.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block nav_links %}
+    <li class="nav-item"><a class="nav-link" href="{% url 'teacher_dashboard' %}">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'teacher_profile' %}">View Profile</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'edit_profile' %}">Edit Profile</a></li>
+{% endblock %}
+{% block content %}
+<div class="container py-4" style="background: linear-gradient(135deg, #f4f6fa 60%, #e3e9f7 100%); min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-body p-5">
+                    <h2 class="mb-4 text-center text-primary fw-bold">Edit Profile</h2>
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group mb-3">
+                            <label>Username</label>
+                            <input type="text" class="form-control form-control-lg" name="username" value="{{ user.username }}" required>
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>First Name</label>
+                            <input type="text" class="form-control form-control-lg" name="first_name" value="{{ user.first_name }}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Last Name</label>
+                            <input type="text" class="form-control form-control-lg" name="last_name" value="{{ user.last_name }}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Email</label>
+                            <input type="email" class="form-control form-control-lg" name="email" value="{{ user.email }}">
+                        </div>
+                        {% if teacher %}
+                        <div class="form-group mb-3">
+                            <label>Address</label>
+                            <input type="text" class="form-control form-control-lg" name="address" value="{{ teacher.address }}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Age</label>
+                            <input type="number" class="form-control form-control-lg" name="age" value="{{ teacher.age }}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Contact</label>
+                            <input type="text" class="form-control form-control-lg" name="contact" value="{{ teacher.contact }}">
+                        </div>
+                        <div class="form-group mb-3">
+                            <label>Course</label>
+                            <select class="form-control form-control-lg" name="course" required>
+                                <option value="">Select Course</option>
+                                {% for course in courses %}
+                                    <option value="{{ course.id }}" {% if teacher.course and teacher.course.id == course.id %}selected{% endif %}>{{ course.course_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group mb-4">
+                            <label>Profile Image</label><br>
+                            {% if teacher.img %}
+                                <img src="{{ teacher.img.url }}" alt="Profile Image" class="rounded mb-2 border border-3 border-primary" style="width:80px;height:80px;object-fit:cover;">
+                            {% endif %}
+                            <input type="file" class="form-control-file" name="img">
+                        </div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-gradient-primary btn-lg w-100">Save</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(90deg, #4f8cff 0%, #6ed0fa 100%);
+    color: #fff;
+    border: none;
+    transition: box-shadow 0.2s;
+    box-shadow: 0 2px 8px #4f8cff22;
+}
+.btn-gradient-primary:hover, .btn-gradient-primary:focus {
+    background: linear-gradient(90deg, #357ae8 0%, #4fc3f7 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px #4f8cff33;
+}
+</style>
+{% endblock %}

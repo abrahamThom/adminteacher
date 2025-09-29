@@ -1,0 +1,162 @@
+
+{% extends 'base_nav.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block nav_links %}
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/dashboard/' %} active{% endif %}" href="{% url 'admin_dashboard' %}">Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/add_course/' %} active{% endif %}" href="{% url 'add_course' %}">Add Course</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/add_student/' %} active{% endif %}" href="{% url 'add_student' %}">Add Student</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/view_teachers/' %} active{% endif %}" href="{% url 'view_teachers' %}">View Teachers</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/view_students/' %} active{% endif %}" href="{% url 'view_students' %}">View Students</a>
+    </li>
+{% endblock %}
+{% block content %}
+<style>
+    .dashboard-card-hover {
+        transition: transform 0.18s cubic-bezier(.4,2,.6,1), box-shadow 0.18s cubic-bezier(.4,2,.6,1);
+    }
+    .dashboard-card-hover:hover, .dashboard-card-hover:focus-within {
+        transform: translateY(-7px) scale(1.035);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.22), 0 2px 8px #357ae855;
+        border-color: #357ae8;
+        z-index: 2;
+    }
+    .faculty-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 18px 0 rgba(31, 38, 135, 0.10);
+        border: 1.5px solid #e3e9f7;
+        transition: transform 0.18s cubic-bezier(.4,2,.6,1), box-shadow 0.18s cubic-bezier(.4,2,.6,1);
+        margin-bottom: 24px;
+        text-align: center;
+        padding: 1.5rem 1rem 1rem 1rem;
+        min-width: 0;
+    }
+    .faculty-card:hover, .faculty-card:focus-within {
+        transform: translateY(-7px) scale(1.035);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.22), 0 2px 8px #357ae855;
+        border-color: #357ae8;
+        z-index: 2;
+    }
+    .faculty-img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 3px solid #357ae8;
+        margin-bottom: 0.7rem;
+        background: #f4f6fa;
+    }
+    @media (max-width: 991.98px) {
+        .dashboard-card-hover {
+            margin-bottom: 18px;
+        }
+    }
+    @media (max-width: 767.98px) {
+        .faculty-card {
+            padding: 1.2rem 0.5rem 0.8rem 0.5rem;
+        }
+        .faculty-img {
+            width: 70px;
+            height: 70px;
+        }
+    }
+    @media (max-width: 575.98px) {
+        .dashboard-card-hover {
+            margin-bottom: 16px;
+        }
+        .faculty-card {
+            padding: 1rem 0.2rem 0.7rem 0.2rem;
+        }
+        .faculty-img {
+            width: 55px;
+            height: 55px;
+        }
+    }
+</style>
+<div class="container-fluid px-0 py-4" style="background: linear-gradient(135deg, #f4f6fa 60%, #e3e9f7 100%); min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+            <div class="text-center mb-4">
+                
+                <h1 class="display-5 fw-bold text-primary mb-2">UNIVERSITY OF KENT</h1>
+                <div class="mb-2">
+                    <span class="badge badge-pill badge-info px-3 py-2" style="font-size:1.1rem; background: linear-gradient(90deg,#4f8cff 0%,#6ed0fa 100%); color:#fff;">"Learning never exhausts the mind" <span class="text-light small">- Leonardo Da Vinci</span></span>
+                </div>
+               
+            </div><br><br>
+            <div class="row mb-4 g-4">
+                <div class="col-12 col-md-4 mb-3 d-flex align-items-stretch">
+                    <div class="card dashboard-card-hover shadow-lg border-0 rounded-4 text-center bg-white w-100">
+                        <div class="card-body py-4">
+                            <h5 class="card-title text-secondary">Courses</h5>
+                            <p class="card-text display-4 fw-bold text-primary">{{ course_count }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 mb-3 d-flex align-items-stretch">
+                    <div class="card dashboard-card-hover shadow-lg border-0 rounded-4 text-center bg-white w-100">
+                        <div class="card-body py-4">
+                            <h5 class="card-title text-secondary">Students</h5>
+                            <p class="card-text display-4 fw-bold text-success">{{ student_count }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4 mb-3 d-flex align-items-stretch">
+                    <div class="card dashboard-card-hover shadow-lg border-0 rounded-4 text-center bg-white w-100">
+                        <div class="card-body py-4">
+                            <h5 class="card-title text-secondary">Teachers</h5>
+                            <p class="card-text display-4 fw-bold text-info">{{ teacher_count }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Faculty/Teacher Cards Section -->
+            <div class="mb-5">
+                <h3 class="text-center text-primary mb-4">Our Faculty</h3>
+                <div class="row justify-content-center">
+                    {% for teacher in teachers %}
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex align-items-stretch mb-3">
+                        <div class="faculty-card w-100">
+                            {% if teacher.img %}
+                                <img src="{{ teacher.img.url }}" alt="Faculty Image" class="faculty-img">
+                            {% else %}
+                                <img src="/static/default-profile.png" alt="Faculty Image" class="faculty-img">
+                            {% endif %}
+                            <div class="fw-bold text-secondary" style="font-size:1.1rem;">{{ teacher.user.get_full_name|default:teacher.user.username }}</div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 text-center"><div class="alert alert-info">No faculty found.</div></div>
+                    {% endfor %}
+                </div>
+            </div>
+            <form method="post" class="mt-4">
+                {% csrf_token %}
+            </form>
+        </div>
+    </div>
+</div>
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(90deg, #4f8cff 0%, #6ed0fa 100%);
+    color: #fff;
+    border: none;
+    transition: box-shadow 0.2s;
+    box-shadow: 0 2px 8px #4f8cff22;
+}
+.btn-gradient-primary:hover, .btn-gradient-primary:focus {
+    background: linear-gradient(90deg, #357ae8 0%, #4fc3f7 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px #4f8cff33;
+}
+</style>
+{% endblock %}

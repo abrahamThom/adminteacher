@@ -1,0 +1,125 @@
+
+
+{% extends 'base_nav.html' %}
+{% block title %}View Students{% endblock %}
+{% block nav_links %}
+    <li class="nav-item"><a class="nav-link" href="{% url 'admin_dashboard' %}">Dashboard</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'add_course' %}">Add Course</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'add_student' %}">Add Student</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'view_teachers' %}">View Teachers</a></li>
+    <li class="nav-item"><a class="nav-link" href="{% url 'view_students' %}">View Students</a></li>
+{% endblock %}
+{% block content %}
+<style>
+    .student-card {
+        background: #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 18px 0 rgba(31, 38, 135, 0.10);
+        border: 1.5px solid #e3e9f7;
+        transition: transform 0.18s cubic-bezier(.4,2,.6,1), box-shadow 0.18s cubic-bezier(.4,2,.6,1);
+        margin-bottom: 24px;
+    }
+    .student-card:hover, .student-card:focus-within {
+        transform: translateY(-7px) scale(1.035);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.22), 0 2px 8px #357ae855;
+        border-color: #357ae8;
+        z-index: 2;
+    }
+    .student-name-link {
+        color: #357ae8;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 1.15rem;
+        transition: color 0.15s;
+    }
+    .student-name-link:hover, .student-name-link:focus {
+        color: #2356a8;
+        text-decoration: underline;
+    }
+</style>
+<div class="container-fluid px-0 py-4" style="background: linear-gradient(135deg, #f4f6fa 60%, #e3e9f7 100%); min-height: 100vh;">
+    <h1 class="mb-4 text-center text-primary fw-bold">Students List</h1>
+    <div class="row">
+        {% for student in students %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-flex align-items-stretch">
+            <div class="student-card w-100 p-4">
+                <div class="mb-2">
+                    <a href="#" class="student-name-link" data-toggle="modal" data-target="#studentModal{{ student.id }}">{{ student.student_name }}</a>
+                </div>
+                <div class="mb-1"><strong>Address:</strong> {{ student.student_address }}</div>
+                <div class="mb-1"><strong>Age:</strong> {{ student.student_age }}</div>
+                <div class="mb-1"><strong>Joining Date:</strong> {{ student.joining_date }}</div>
+                <div class="mb-2"><strong>Course:</strong> {% if student.course %}{{ student.course.course_name }}{% endif %}</div>
+                <div>
+                    <a href="#" class="btn btn-sm btn-info mr-1" data-toggle="modal" data-target="#studentModal{{ student.id }}">View/Edit</a>
+                    <form method="post" action="{% url 'delete_student' student.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Modal for viewing/editing student -->
+        <div class="modal fade" id="studentModal{{ student.id }}" tabindex="-1" role="dialog" aria-labelledby="studentModalLabel{{ student.id }}" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title" id="studentModalLabel{{ student.id }}">Edit Student Details</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                                <div class="modal-body">
+                                    <form method="post" action="{% url 'edit_student' student.id %}">
+                                        {% csrf_token %}
+                                        <div class="form-group mb-2">
+                                            <label>Name</label>
+                                            <input type="text" class="form-control" name="student_name" value="{{ student.student_name }}" required>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label>Address</label>
+                                            <input type="text" class="form-control" name="student_address" value="{{ student.student_address }}" required>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label>Age</label>
+                                            <input type="number" class="form-control" name="student_age" value="{{ student.student_age }}">
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label>Joining Date</label>
+                                            <input type="date" class="form-control" name="joining_date" value="{{ student.joining_date|date:'Y-m-d' }}" required>
+                                        </div>
+                                        <div class="form-group mb-2">
+                                            <label>Course</label>
+                                            <select class="form-control" name="course" required>
+                                                <option value="">Select Course</option>
+                                                {% for course in courses %}
+                                                    <option value="{{ course.id }}" {% if student.course and student.course.id == course.id %}selected{% endif %}>{{ course.course_name }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                        <button type="submit" class="btn btn-gradient-primary">Save Changes</button>
+                                    </form>
+                                </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center"><div class="alert alert-info">No students found.</div></div>
+        {% endfor %}
+    </div>
+</div>
+<style>
+.btn-gradient-primary {
+    background: linear-gradient(90deg, #4f8cff 0%, #6ed0fa 100%);
+    color: #fff;
+    border: none;
+    transition: box-shadow 0.2s;
+    box-shadow: 0 2px 8px #4f8cff22;
+}
+.btn-gradient-primary:hover, .btn-gradient-primary:focus {
+    background: linear-gradient(90deg, #357ae8 0%, #4fc3f7 100%);
+    color: #fff;
+    box-shadow: 0 4px 16px #4f8cff33;
+}
+</style>
+{% endblock %}

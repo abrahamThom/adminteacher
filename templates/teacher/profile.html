@@ -1,0 +1,50 @@
+
+
+{% extends 'base_nav.html' %}
+{% block title %}Teacher Profile{% endblock %}
+{% block nav_links %}
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/teacher/dashboard/' %} active{% endif %}" href="{% url 'teacher_dashboard' %}">Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/teacher/profile/' %} active{% endif %}" href="{% url 'teacher_profile' %}">View Profile</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link{% if request.path == '/teacher/edit_profile/' %} active{% endif %}" href="{% url 'edit_profile' %}">Edit Profile</a>
+    </li>
+{% endblock %}
+{% block content %}
+<style>
+    .profile-card-hover {
+        transition: transform 0.18s cubic-bezier(.4,2,.6,1), box-shadow 0.18s cubic-bezier(.4,2,.6,1);
+    }
+    .profile-card-hover:hover, .profile-card-hover:focus-within {
+        transform: translateY(-7px) scale(1.035);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.22), 0 2px 8px #357ae855;
+        border-color: #357ae8;
+        z-index: 2;
+    }
+</style>
+<div class="container py-4" style="background: linear-gradient(135deg, #f4f6fa 60%, #e3e9f7 100%); min-height: 100vh;">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card profile-card-hover shadow-lg border-0 rounded-4 mt-4">
+                <div class="card-body text-center p-5">
+                    <h2 class="card-title mb-3 text-primary fw-bold">{{ user.get_full_name|default:user.username }}</h2>
+                    <p class="card-text"><strong>Username:</strong> {{ user.username }}</p>
+                    <p class="card-text"><strong>Email:</strong> {{ user.email }}</p>
+                    {% if teacher %}
+                        <p class="card-text"><strong>Address:</strong> {{ teacher.address }}</p>
+                        <p class="card-text"><strong>Age:</strong> {{ teacher.age }}</p>
+                        <p class="card-text"><strong>Contact:</strong> {{ teacher.contact }}</p>
+                        <p class="card-text"><strong>Course:</strong> {{ teacher.course.course_name }}</p>
+                        {% if teacher.img %}
+                            <img src="{{ teacher.img.url }}" alt="Profile Image" class="rounded-circle mt-3 border border-3 border-primary" style="width:100px;height:100px;object-fit:cover;">
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

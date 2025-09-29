@@ -1,0 +1,162 @@
+<!-- base_nav.html: Responsive Navbar for Admin/Teacher -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Dashboard{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f4f6fa; }
+        .content {
+            min-height: 100vh;
+            background: #f4f6fa;
+            padding-top: 24px;
+            padding-bottom: 24px;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body overflow-x="hidden">
+    <div class="container-fluid px-0">
+        <div class="row no-gutters flex-nowrap">
+            <div id="sidebarOverlay" class="d-md-none" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.3);z-index:1049;"></div>
+            <nav id="sidebarMenu" class="col-12 col-md-3 col-lg-2 d-md-block bg-dark sidebar collapse">
+                <div class="sidebar-sticky pt-3">
+                    <h5 class="text-white text-center mb-4">Dashboard</h5>
+                    <ul class="nav flex-column">
+                        {% block nav_links %}{% endblock %}
+                    </ul>
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'logout' %}" class="btn btn-danger">Logout</a>
+                    </div>
+                </div>
+            </nav>
+            <main role="main" class="col-12 col-md-9 col-lg-10 px-4 content">
+                <button class="btn btn-outline-secondary d-md-none my-2" id="sidebarToggleBtn" type="button" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span> Menu
+                </button>
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <style>
+        .sidebar {
+            background: #222e3c !important;
+            color: #fff;
+            min-height: 100vh;
+            transition: left 0.3s;
+        }
+        .sidebar .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            padding: 18px 20px 10px 20px;
+            font-size: 1.2rem;
+            transition: background 0.2s, color 0.2s;
+            text-decoration: none;
+        }
+        .sidebar .nav-link.active, .sidebar .nav-link:focus, .sidebar .nav-link:hover {
+            background: #1a2230 !important;
+            color: #ffe066 !important;
+            text-decoration: none;
+        }
+        @media (max-width: 991.98px) {
+            #sidebarMenu {
+                position: fixed;
+                left: -70vw;
+                top: 0;
+                width: 70vw;
+                height: 100vh;
+                z-index: 1050;
+                transition: left 0.3s;
+                box-shadow: 2px 0 8px #0002;
+            }
+            #sidebarMenu.show {
+                left: 0;
+            }
+            .content {
+                padding-top: 16px;
+            }
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var sidebar = document.getElementById('sidebarMenu');
+            var overlay = document.getElementById('sidebarOverlay');
+            var toggleBtn = document.getElementById('sidebarToggleBtn');
+            function openSidebar() {
+                sidebar.classList.add('show');
+                overlay.style.display = 'block';
+            }
+            function closeSidebar() {
+                sidebar.classList.remove('show');
+                overlay.style.display = 'none';
+            }
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    if (sidebar.classList.contains('show')) {
+                        closeSidebar();
+                    } else {
+                        openSidebar();
+                    }
+                });
+            }
+            if (overlay) {
+                overlay.addEventListener('click', function() {
+                    closeSidebar();
+                });
+            }
+            // Prevent sidebar from closing on accidental clicks inside
+            if (sidebar) {
+                sidebar.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                });
+            }
+            // Close sidebar on resize to desktop
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992) {
+                    closeSidebar();
+                }
+            });
+        });
+    </script>
+    <style>
+        .sidebar {
+            background: #222e3c !important;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .sidebar .nav-link {
+            color: #fff !important;
+            font-weight: 500;
+            padding: 18px 20px 10px 20px;
+            font-size: 1.2rem;
+            transition: background 0.2s, color 0.2s;
+            text-decoration: none;
+        }
+        .sidebar .nav-link.active, .sidebar .nav-link:focus, .sidebar .nav-link:hover {
+            background: #1a2230 !important;
+            color: #ffe066 !important;
+            text-decoration: none;
+        }
+        @media (max-width: 767.98px) {
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 70vw;
+                z-index: 1050;
+                height: 100vh;
+                overflow-y: auto;
+            }
+            .content {
+                padding-top: 16px;
+            }
+        }
+    </style>
+    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>
